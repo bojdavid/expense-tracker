@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useExpenseStore } from '../../../store/useExpenseStore';
 import { useModalStore } from '../../../store/useModalStore';
 import Input from '../ui/Input';
@@ -10,7 +10,12 @@ interface TransactionFormProps {
 }
 
 const TransactionForm: React.FC<TransactionFormProps> = ({ type = 'expense', initialData }) => {
-    const { categories, addTransaction, updateTransaction } = useExpenseStore();
+    const { categories, addTransaction, updateTransaction, getCategories } = useExpenseStore();
+
+    useEffect(() => {
+        getCategories();
+    }, [getCategories]);
+
     const { closeModal } = useModalStore();
     const [formData, setFormData] = useState({
         type: initialData?.type || type,
@@ -57,7 +62,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type = 'expense', ini
                         key={t}
                         type="button"
                         onClick={() => setFormData({ ...formData, type: t, categoryId: '' })}
-                        className={`flex-1 py-p2 rounded-md font-medium text-b2 transition-all ${formData.type === t
+                        className={`flex-1 py-p5 rounded-md font-medium text-b2 transition-all ${formData.type === t
                             ? t === 'income' ? 'bg-success/20 text-success' : 'bg-error/20 text-error'
                             : 'text-subtext hover:text-text-main'
                             }`}

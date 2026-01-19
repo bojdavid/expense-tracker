@@ -11,7 +11,8 @@ interface ExpenseState {
     error: string | null;
 
     // Actions
-    fetchData: () => Promise<void>;
+    getCategories: () => Promise<void>;
+    getTransactions: () => Promise<void>;
     addTransaction: (data: Omit<Transaction, 'id'>) => Promise<void>;
     updateTransaction: (id: string, updates: Partial<Transaction>) => Promise<void>;
     deleteTransaction: (id: string) => Promise<void>;
@@ -27,15 +28,20 @@ export const useExpenseStore = create<ExpenseState>((set, get) => ({
     categories: [],
     isLoading: false,
     error: null,
-
-    fetchData: async () => {
+    getCategories: async () => {
         set({ isLoading: true });
         try {
-            const [transactions, categories] = await Promise.all([
-                transactionsApi.getTransactions(),
-                categoriesApi.getCategories()
-            ]);
-            set({ transactions, categories, isLoading: false });
+            const categories = await categoriesApi.getCategories();
+            set({ categories, isLoading: false });
+        } catch (err) {
+            set({ error: (err as Error).message, isLoading: false });
+        }
+    },
+    getTransactions: async () => {
+        set({ isLoading: true });
+        try {
+            const transactions = await transactionsApi.getTransactions();
+            set({ transactions, isLoading: false });
         } catch (err) {
             set({ error: (err as Error).message, isLoading: false });
         }

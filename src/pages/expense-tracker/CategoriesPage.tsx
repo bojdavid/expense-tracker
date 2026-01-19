@@ -1,13 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useExpenseStore } from '../../store/useExpenseStore';
 import { Trash2 } from 'lucide-react';
 import Button from '../../lib/components/common/Button';
 import Input from '../../lib/components/ui/Input';
 
 const CategoriesPage: React.FC = () => {
-    const { categories, addCategory, deleteCategory } = useExpenseStore();
+    const { categories, addCategory, deleteCategory, getCategories } = useExpenseStore();
     const [newCategoryName, setNewCategoryName] = useState('');
     const [newCategoryType, setNewCategoryType] = useState<'income' | 'expense'>('expense');
+
+    useEffect(() => {
+        getCategories();
+    }, [getCategories]);
 
     const handleAdd = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -62,7 +66,7 @@ const CategoriesPage: React.FC = () => {
                                     key={t}
                                     type="button"
                                     onClick={() => setNewCategoryType(t)}
-                                    className={`flex-1 py-p2 rounded-md font-medium text-b2 transition-all ${newCategoryType === t
+                                    className={`flex-1 py-p5 rounded-md font-medium text-b2 transition-all ${newCategoryType === t
                                         ? t === 'income' ? 'bg-success/20 text-success' : 'bg-error/20 text-error'
                                         : 'text-subtext hover:text-text-main'
                                         }`}

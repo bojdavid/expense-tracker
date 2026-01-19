@@ -1,3 +1,6 @@
+import supabase from '../lib/config/supabaseClient';
+import { authApi } from './auth.api';
+
 export interface Category {
     id: string;
     name: string;
@@ -5,43 +8,61 @@ export interface Category {
     isDefault?: boolean;
 }
 
-const CATEGORIES_KEY = 'vibed_categories';
-
-const DEFAULT_CATEGORIES: Category[] = [
-    { id: '1', name: 'Salary', type: 'income', isDefault: true },
-    { id: '2', name: 'Freelance', type: 'income', isDefault: true },
-    { id: '3', name: 'Food', type: 'expense', isDefault: true },
-    { id: '4', name: 'Transport', type: 'expense', isDefault: true },
-    { id: '5', name: 'Utilities', type: 'expense', isDefault: true },
-    { id: '6', name: 'Entertainment', type: 'expense', isDefault: true },
-];
-
-const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-
 export const categoriesApi = {
     async getCategories(): Promise<Category[]> {
-        await delay(300);
-        const stored = localStorage.getItem(CATEGORIES_KEY);
-        if (!stored) {
-            localStorage.setItem(CATEGORIES_KEY, JSON.stringify(DEFAULT_CATEGORIES));
-            return DEFAULT_CATEGORIES;
+        const user = await authApi.getCurrentUser();
+        let query = supabase
+            .from('categories')
+            .select('*');
+
+
+        if (user) {
+            query = query.or(`user_id.eq.${user.id},is_default.eq.true`);
         }
-        return JSON.parse(stored);
+
+        const { data, error } = await query.order('name', { ascending: true });
+        if (error) throw error;
+
+        return (data || []).map(item => ({
+            id: item.id,
+            name: item.name,
+            type: item.type,
+            isDefault: item.is_default
+        }));
     },
 
     async addCategory(category: Omit<Category, 'id'>): Promise<Category> {
-        await delay(300);
-        const categories = await this.getCategories();
-        const newCategory = { ...category, id: crypto.randomUUID(), isDefault: false };
-        categories.push(newCategory);
-        localStorage.setItem(CATEGORIES_KEY, JSON.stringify(categories));
-        return newCategory;
+        const { data: { user } } = await supabase.auth.getUser();
+
+        const { data, error } = await supabase
+            .from('categories')
+            .insert([{
+                name: category.name,
+                type: category.type,
+                is_default: false,
+                user_id: user?.id
+            }])
+            .select()
+            .single();
+
+        if (error) throw error;
+
+        return {
+            id: data.id,
+            name: data.name,
+            type: data.type,
+            isDefault: data.is_default
+        };
     },
 
     async deleteCategory(id: string): Promise<void> {
-        await delay(300);
-        const categories = await this.getCategories();
-        const filtered = categories.filter(c => c.id !== id || c.isDefault); // Prevent deleting defaults
-        localStorage.setItem(CATEGORIES_KEY, JSON.stringify(filtered));
+        console.log("Edeleteing categories")
+        const { error } = await supabase
+            .from('categories')
+            .delete()
+            .eq('id', id)
+            .eq('is_default', false); // Prevent deleting defaults
+
+        if (error) throw error;
     }
 };

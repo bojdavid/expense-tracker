@@ -4,7 +4,7 @@ import { useModalStore } from '../../store/useModalStore';
 import { Trash2, Pencil } from 'lucide-react';
 
 const TransactionsPage: React.FC = () => {
-    const { transactions, categories, deleteTransaction, fetchData } = useExpenseStore();
+    const { transactions, categories, deleteTransaction, getTransactions } = useExpenseStore();
     const { openModal } = useModalStore();
 
     // Filters
@@ -13,8 +13,8 @@ const TransactionsPage: React.FC = () => {
     const [selectedType, setSelectedType] = useState<'all' | 'income' | 'expense'>('all');
 
     useEffect(() => {
-        fetchData();
-    }, [fetchData]);
+        getTransactions();
+    }, [getTransactions]);
 
     const filteredTransactions = transactions.filter(t => {
         const tDate = new Date(t.date);

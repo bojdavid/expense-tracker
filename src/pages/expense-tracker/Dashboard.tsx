@@ -3,11 +3,11 @@ import { useExpenseStore } from '../../store/useExpenseStore';
 import TimeSummary from '../../lib/components/expense-tracker/TimeSummary';
 
 const Dashboard: React.FC = () => {
-    const { transactions, fetchData, isLoading } = useExpenseStore();
+    const { transactions, getTransactions, isLoading } = useExpenseStore();
 
     useEffect(() => {
-        fetchData();
-    }, [fetchData]);
+        getTransactions();
+    }, [getTransactions]);
 
     const recentTransactions = [...transactions]
         .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())

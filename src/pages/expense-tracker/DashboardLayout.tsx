@@ -7,6 +7,7 @@ import Button from '../../lib/components/common/Button';
 
 const DashboardLayout: React.FC = () => {
     const { user, logout, isAuthenticated } = useAuthStore();
+
     const { openModal } = useModalStore();
     const location = useLocation();
     const navigate = useNavigate();

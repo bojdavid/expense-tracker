@@ -3,13 +3,27 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../store/useAuthStore';
 import Input from '../../lib/components/ui/Input';
 import Button from '../../lib/components/common/Button';
+import { useEffect } from 'react';
 
 export const Login: React.FC = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const { login, isLoading, error } = useAuthStore();
+    const { login, isLoading, error, isAuthenticated, checkSession } = useAuthStore();
     const navigate = useNavigate();
 
+    //session check
+    useEffect(() => {
+        checkSession();
+    }, [checkSession])
+
+    useEffect(() => {
+        if (isAuthenticated) {
+            navigate('/dashboard');
+        }
+    }, [isAuthenticated, navigate])
+
+
+    // login handler
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         try {

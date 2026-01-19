@@ -8,10 +8,10 @@ interface AuthState {
     isLoading: boolean;
     error: string | null;
 
-    signup: (data: Omit<User, 'id'>) => Promise<void>;
+    signup: (data: Omit<User, 'id'> & { password: string }) => Promise<void>;
     login: (email: string, password: string) => Promise<void>;
     logout: () => void;
-    checkSession: () => void;
+    checkSession: () => Promise<void>;
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
@@ -48,10 +48,18 @@ export const useAuthStore = create<AuthState>((set) => ({
         set({ user: null, isAuthenticated: false, isLoading: false });
     },
 
-    checkSession: () => {
-        const user = authApi.getCurrentUser();
-        if (user) {
-            set({ user, isAuthenticated: true });
+    checkSession: async () => {
+        set({ isLoading: true });
+        try {
+            const isActive = await authApi.checkIfSessionIsActive()
+            console.log("Checing if this function works !!!!!", isActive)
+            if (isActive) {
+                set({ isAuthenticated: true, isLoading: false });
+            } else {
+                set({ isAuthenticated: false, isLoading: false });
+            }
+        } catch {
+            set({ isLoading: false });
         }
     }
 }));

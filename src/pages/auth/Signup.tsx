@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../store/useAuthStore';
 import Input from '../../lib/components/ui/Input';
@@ -8,8 +8,19 @@ export const Signup: React.FC = () => {
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const { signup, isLoading, error } = useAuthStore();
+    const { signup, isLoading, error, isAuthenticated, checkSession } = useAuthStore();
     const navigate = useNavigate();
+
+    //session check
+    useEffect(() => {
+        checkSession();
+    }, [checkSession])
+
+    useEffect(() => {
+        if (isAuthenticated) {
+            navigate('/login');
+        }
+    }, [isAuthenticated, navigate])
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
