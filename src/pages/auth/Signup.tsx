@@ -8,13 +8,8 @@ export const Signup: React.FC = () => {
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const { signup, isLoading, error, isAuthenticated, checkSession } = useAuthStore();
+    const { signup, isLoading, error, isAuthenticated, loginWithGoogle } = useAuthStore();
     const navigate = useNavigate();
-
-    //session check
-    useEffect(() => {
-        checkSession();
-    }, [checkSession])
 
     useEffect(() => {
         if (isAuthenticated) {
@@ -71,6 +66,13 @@ export const Signup: React.FC = () => {
                 <p className="mt-p3 text-center text-subtext text-b3">
                     Already have an account? <Link to="/login" className="text-primary hover:underline">Login</Link>
                 </p>
+                <Button
+                    text={isLoading ? 'Logging in...' : 'Login with Google'}
+                    type="button"
+                    disabled={isLoading}
+                    className="mt-p2 w-full"
+                    onClick={() => loginWithGoogle()}
+                />
             </div>
         </div>
     );

@@ -8,13 +8,15 @@ import DashboardLayout from './pages/expense-tracker/DashboardLayout';
 import Dashboard from './pages/expense-tracker/Dashboard';
 import TransactionsPage from './pages/expense-tracker/TransactionsPage';
 import CategoriesPage from './pages/expense-tracker/CategoriesPage';
+import Groups from './pages/expense-tracker/groups/Groups';
 
 const App: React.FC = () => {
-  const { checkSession } = useAuthStore();
+  const { initialize } = useAuthStore();
 
   useEffect(() => {
-    checkSession();
-  }, [checkSession]);
+    const unsubscribe = initialize();
+    return () => unsubscribe();
+  }, [initialize]);
 
   return (
     <Router>
@@ -28,6 +30,7 @@ const App: React.FC = () => {
             <Route index element={<Dashboard />} />
             <Route path="transactions" element={<TransactionsPage />} />
             <Route path="categories" element={<CategoriesPage />} />
+            <Route path="groups" element={<Groups />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

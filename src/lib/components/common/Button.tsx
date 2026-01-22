@@ -3,6 +3,7 @@ import React from 'react';
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     text: string;
     mode?: 'light' | 'dark';
+    type?: 'button' | 'submit' | 'reset';
 }
 
 const Button: React.FC<ButtonProps> = ({
@@ -10,7 +11,7 @@ const Button: React.FC<ButtonProps> = ({
     mode = 'light',
     className = '',
     disabled,
-
+    type = 'button',
     ...props
 }) => {
     const baseStyles = "px-p5 py-p5 rounded-lg font-semibold transition-all duration-300 ease-out transform active:scale-95 text-b2 cursor-pointer";
@@ -23,6 +24,7 @@ const Button: React.FC<ButtonProps> = ({
 
     return (
         <button
+            type={type}
             className={`${baseStyles} ${modeStyles} ${disabledStyles} ${className}`}
             disabled={disabled}
             {...props}

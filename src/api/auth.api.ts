@@ -4,6 +4,7 @@ export interface User {
     id: string;
     name: string;
     email: string;
+    avatar_url?: string;
 }
 
 export const authApi = {
@@ -21,14 +22,12 @@ export const authApi = {
         if (error) throw error;
         if (!data.user) throw new Error('Signup failed');
 
-        const userData: User = {
+        return {
             id: data.user.id,
-            name: data.user.user_metadata.full_name,
+            name: data.user.user_metadata.full_name || data.user.user_metadata.name || 'User',
             email: data.user.email!,
+            avatar_url: data.user.user_metadata.avatar_url || data.user.user_metadata.picture,
         };
-
-        sessionStorage.setItem('current_user', JSON.stringify(userData));
-        return userData;
     },
 
     async login(email: string, password: string): Promise<User> {
@@ -40,44 +39,50 @@ export const authApi = {
         if (error) throw error;
         if (!data.user) throw new Error('Login failed');
 
-        const userData: User = {
+        return {
             id: data.user.id,
-            name: data.user.user_metadata.full_name,
+            name: data.user.user_metadata.full_name || data.user.user_metadata.name || 'User',
             email: data.user.email!,
+            avatar_url: data.user.user_metadata.avatar_url || data.user.user_metadata.picture,
         };
-
-        sessionStorage.setItem('current_user', JSON.stringify(userData));
-        return userData;
     },
 
     async logout(): Promise<void> {
         const { error } = await supabase.auth.signOut();
         if (error) throw error;
-        await supabase.auth.signOut()
-        sessionStorage.removeItem('current_user');
     },
+    async loginWithGoogle(): Promise<Error | null> {
+        const { error } = await supabase.auth.signInWithOAuth({
+            provider: 'google',
+            options: {
+                redirectTo: `${window.location.origin}/dashboard`,
+                queryParams: {
+                    access_type: 'offline',
+                    prompt: 'select_account',
+                },
+            },
+        })
 
-    async getCurrentUser(): Promise<User | null> {
-        const cachedUser = sessionStorage.getItem('current_user');
-        if (cachedUser) {
-            return JSON.parse(cachedUser);
+        if (error) {
+            console.error('Error logging in with Google:', error.message);
+            return error;
         }
-
+        return null;
+    },
+    async getCurrentUser(): Promise<User | null> {
         const { data: { user }, error } = await supabase.auth.getUser();
         if (error || !user) return null;
 
-        const userData: User = {
+        return {
             id: user.id,
-            name: user.user_metadata.full_name,
+            name: user.user_metadata.full_name || user.user_metadata.name || user.email?.split('@')[0] || 'User',
             email: user.email!,
+            avatar_url: user.user_metadata.avatar_url || user.user_metadata.picture,
         };
-
-        sessionStorage.setItem('current_user', JSON.stringify(userData));
-        return userData;
     },
     async checkIfSessionIsActive(): Promise<boolean> {
-        const { data: { user }, error } = await supabase.auth.getUser();
-        if (error || !user) return false;
+        const { data: { session }, error } = await supabase.auth.getSession();
+        if (error || !session) return false;
         return true;
     }
 

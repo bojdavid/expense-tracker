@@ -8,13 +8,8 @@ import { useEffect } from 'react';
 export const Login: React.FC = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const { login, isLoading, error, isAuthenticated, checkSession } = useAuthStore();
+    const { login, isLoading, error, isAuthenticated, loginWithGoogle } = useAuthStore();
     const navigate = useNavigate();
-
-    //session check
-    useEffect(() => {
-        checkSession();
-    }, [checkSession])
 
     useEffect(() => {
         if (isAuthenticated) {
@@ -22,6 +17,10 @@ export const Login: React.FC = () => {
         }
     }, [isAuthenticated, navigate])
 
+    const loginWithGoogleHandler = () => {
+        console.log("Logging in with google")
+        loginWithGoogle();
+    }
 
     // login handler
     const handleSubmit = async (e: React.FormEvent) => {
@@ -67,6 +66,13 @@ export const Login: React.FC = () => {
                 <p className="mt-p3 text-center text-subtext text-b3">
                     Don't have an account? <Link to="/signup" className="text-primary hover:underline">Sign Up</Link>
                 </p>
+                <Button
+                    text={isLoading ? 'Logging in...' : 'Login with Google'}
+                    type="button"
+                    disabled={isLoading}
+                    className="mt-p2 w-full"
+                    onClick={() => loginWithGoogleHandler()}
+                />
             </div>
         </div>
     );

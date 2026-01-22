@@ -6,7 +6,7 @@ import { useModalStore } from '../../store/useModalStore';
 import Button from '../../lib/components/common/Button';
 
 const DashboardLayout: React.FC = () => {
-    const { user, logout, isAuthenticated } = useAuthStore();
+    const { user, logout, isAuthenticated, isInitialized } = useAuthStore();
 
     const { openModal } = useModalStore();
     const location = useLocation();
@@ -14,12 +14,12 @@ const DashboardLayout: React.FC = () => {
     const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
 
     useEffect(() => {
-        if (!isAuthenticated) {
+        if (isInitialized && !isAuthenticated) {
             navigate('/login');
         }
-    }, [isAuthenticated, navigate]);
+    }, [isInitialized, isAuthenticated, navigate]);
 
-    if (!isAuthenticated) return null;
+    if (!isInitialized || !isAuthenticated) return null;
 
     const navItems = [
         { label: 'Overview', path: '/dashboard', icon: <LayoutDashboard size={20} /> },
