@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../store/useAuthStore';
-import { LayoutDashboard, Receipt, Tags, LogOut, Plus, Menu, X } from 'lucide-react';
+import { LayoutDashboard, Receipt, Tags, LogOut, Plus, Menu, X, Users } from 'lucide-react';
 import { useModalStore } from '../../store/useModalStore';
 import Button from '../../lib/components/common/Button';
 
@@ -25,6 +25,7 @@ const DashboardLayout: React.FC = () => {
         { label: 'Overview', path: '/dashboard', icon: <LayoutDashboard size={20} /> },
         { label: 'Transactions', path: '/dashboard/transactions', icon: <Receipt size={20} /> },
         { label: 'Categories', path: '/dashboard/categories', icon: <Tags size={20} /> },
+        { label: 'Groups', path: '/dashboard/groups', icon: <Users size={20} /> },
     ];
 
     return (
